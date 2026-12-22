@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d1c">
+<meta name="description" content="Arduino-based EV charging temperature safety prototype using a temperature sensor, LCD and relay cutoff.">
+<title>VoltGuard | EV Charging Safety</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0912;--panel:#151122;--panel2:#1c1630;--violet:#9b6cff;--violet2:#7442dc;--text:#f5f1ff;--muted:#b7accb;--line:#302545;--green:#8be4c1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#28154b 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid #ffffff12}.brand{font-weight:800;letter-spacing:.4px}.brand span{color:var(--violet)}nav{display:flex;gap:24px;color:var(--muted);font-size:14px}nav a{text-decoration:none}nav a:hover{color:white}
+.hero{padding:88px 0 76px;max-width:850px}.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid #9b6cff55;background:#9b6cff14;color:#d9c7ff;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:#a77cff;box-shadow:0 0 12px #a77cff}
+h1{font-size:clamp(42px,7vw,76px);line-height:1.04;letter-spacing:-3px;margin:24px 0 18px}.gradient{background:linear-gradient(100deg,#fff 5%,#c9adff 55%,#9564f5);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{max-width:690px;color:var(--muted);font-size:18px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-block;text-decoration:none;padding:12px 19px;border-radius:11px;font-weight:700;font-size:14px;border:1px solid var(--line)}.primary{background:linear-gradient(135deg,#a77aff,#7546df);border:0;color:white;box-shadow:0 8px 28px #7d4be944}.secondary{background:#ffffff08;color:#eee7ff}
+.section{padding:38px 0 64px}.kicker{color:#b995ff;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}h2{font-size:30px;letter-spacing:-.8px;margin:8px 0 12px}.sub{color:var(--muted);max-width:720px;margin:0 0 26px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:linear-gradient(145deg,#1b1629,#110e1b);border:1px solid var(--line);border-radius:17px;padding:22px;min-height:160px}.icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#9b6cff1b;color:#c9adff;font-size:20px;margin-bottom:15px}.card h3{margin:0 0 7px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14px}
+.process{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.step{border-left:2px solid var(--violet);background:#ffffff06;padding:16px;border-radius:0 12px 12px 0}.step b{display:block;color:#d8c5ff;margin-bottom:5px}.step span{font-size:13px;color:var(--muted)}
+.thresholds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.metric{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:15px}.metric strong{font-size:30px;display:block;color:#c7aaff}.metric small{color:var(--muted)}
+.files{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.file{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--panel);border:1px solid var(--line);padding:16px 18px;border-radius:12px;text-decoration:none}.file:hover{border-color:var(--violet)}.file span{color:var(--muted);font-size:13px}
+.notice{border:1px solid #d9a44166;background:#d9a44112;border-radius:14px;padding:18px 20px;color:#f2dfb6}.notice strong{display:block;color:#ffe1a1;margin-bottom:5px}.notice p{margin:0;font-size:14px}
+footer{border-top:1px solid #ffffff14;padding:25px 0 38px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:760px){nav{gap:12px;font-size:12px}.grid{grid-template-columns:repeat(2,1fr)}.process{grid-template-columns:repeat(2,1fr)}.hero{padding:64px 0 50px}.thresholds{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.wrap{width:min(100% - 28px,1120px)}.top{align-items:flex-start;gap:14px;flex-direction:column}nav{flex-wrap:wrap}.grid,.files,.thresholds{grid-template-columns:1fr}h1{letter-spacing:-1.8px}.lead{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="#" aria-label="VoltGuard home" style="text-decoration:none">◈ VOLT<span>GUARD</span></a><nav><a href="#overview">Overview</a><a href="#how">How it works</a><a href="#files">Project files</a></nav></header>
+<main>
+<section class="wrap hero">
+<div class="eyebrow"><i class="dot"></i> Transport &amp; Mobility · Hardware Prototype</div>
+<h1>Smarter charging.<br><span class="gradient">Safer by design.</span></h1>
+<p class="lead">An Arduino-based temperature monitoring prototype that demonstrates how a relay can disconnect a low-voltage test load when a temperature threshold is reached.</p>
+<div class="actions"><a class="btn primary" href="#overview">Explore the project&nbsp; ↓</a><a class="btn secondary" href="EV_Charging_Safety.ino">View Arduino code ↗</a></div>
+</section>
+<section class="wrap section" id="overview">
+<div class="kicker">01 / Project overview</div><h2>Safety starts with monitoring.</h2><p class="sub">The prototype reads temperature continuously, displays the reading, and demonstrates a cutoff response through a relay output.</p>
+<div class="grid">
+<article class="card"><div class="icon">⌁</div><h3>Temperature sensing</h3><p>A DS18B20 sensor provides temperature readings to the Arduino controller.</p></article>
+<article class="card"><div class="icon">▤</div><h3>Live LCD display</h3><p>A 16×2 LCD shows the measured temperature and the current system state.</p></article>
+<article class="card"><div class="icon">⏻</div><h3>Relay cutoff demo</h3><p>The relay output is disabled when the configured demonstration cutoff is reached.</p></article>
+</div>
+</section>
+<section class="wrap section" id="how">
+<div class="kicker">02 / System flow</div><h2>How it works</h2><p class="sub">A simple monitoring loop with separate warning and cutoff thresholds.</p>
+<div class="process">
+<div class="step"><b>01 · Sense</b><span>Read temperature from the sensor.</span></div>
+<div class="step"><b>02 · Display</b><span>Show temperature on the LCD.</span></div>
+<div class="step"><b>03 · Evaluate</b><span>Compare reading with demo thresholds.</span></div>
+<div class="step"><b>04 · Respond</b><span>Disable relay output at cutoff.</span></div>
+</div>
+</section>
+<section class="wrap section">
+<div class="kicker">03 / Demo settings</div><h2>Temperature states</h2><p class="sub">These are prototype demonstration values only, not validated EV battery safety limits.</p>
+<div class="thresholds">
+<div class="metric"><strong>&lt; 40°C</strong><small>Normal state · relay enabled</small></div>
+<div class="metric"><strong>40°C</strong><small>Warning state · display alert</small></div>
+<div class="metric"><strong>45°C+</strong><small>Cutoff state · relay disabled</small></div>
+</div>
+</section>
+<section class="wrap section">
+<div class="kicker">04 / Build resources</div><h2>Project files</h2><p class="sub">Explore the source code and supporting documentation.</p>
+<div class="files" id="files">
+<a class="file" href="EV_Charging_Safety.ino"><div><b>Arduino source</b><br><span>EV_Charging_Safety.ino</span></div><b>↗</b></a>
+<a class="file" href="Circuit_Diagram.md"><div><b>Circuit connections</b><br><span>Circuit_Diagram.md</span></div><b>↗</b></a>
+<a class="file" href="Working_Principle.md"><div><b>Working principle</b><br><span>Working_Principle.md</span></div><b>↗</b></a>
+<a class="file" href="README.md"><div><b>Documentation</b><br><span>README.md</span></div><b>↗</b></a>
+</div>
+</section>
+<section class="wrap section">
+<div class="notice"><strong>Important safety note</strong><p>This is an educational, low-voltage demonstration prototype—not a certified EV charger or battery protection system. Never connect it to an EV battery, vehicle charging port, or mains-powered charger. Test only with an isolated low-voltage load and qualified supervision.</p></div>
+</section>
+</main>
+<footer class="wrap"><span>© EV Charging Safety System · Student Prototype</span><span>Designed with a dark violet interface</span></footer>
+</body>
+</html>
